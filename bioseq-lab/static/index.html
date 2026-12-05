@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BioSeq Lab · 3D sequence analysis</title>
+  <meta name="description" content="Paste a DNA, RNA or protein sequence and watch it come alive: QC, ORF finding and NCBI BLAST.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <div class="brand"><span class="dot"></span> BioSeq Lab</div>
+    <div class="nav-right"><span id="live-pill" class="pill">live helix</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">QC · ORFs · BLAST · annotation</p>
+        <h1>Watch your sequence <span class="grad">come alive.</span></h1>
+        <p class="lede">Paste DNA, RNA or protein. The helix is built from your actual bases and reacts as you type, move the mouse or scroll.</p>
+        <ul class="legend" id="legend"></ul>
+      </div>
+
+      <div class="card input-card reveal">
+        <div class="row between wrap">
+          <h2>Sequence</h2>
+          <div class="chips">
+            <button class="chip" data-sample="dna" type="button">DNA sample</button>
+            <button class="chip" data-sample="protein" type="button">Protein sample</button>
+            <button class="chip ghost" data-sample="clear" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="seq" spellcheck="false" placeholder="Paste a sequence or FASTA here…"></textarea>
+        <div class="row between wrap">
+          <div class="live" id="live-stats"><span>type <b id="live-type">–</b></span><span>length <b id="live-len">0</b></span></div>
+          <div class="row gap wrap">
+            <label class="field">Type
+              <select id="type-sel">
+                <option value="">Auto</option><option>DNA</option><option>RNA</option><option>Protein</option>
+              </select>
+            </label>
+            <label class="field">Min ORF (nt)
+              <input id="min-orf" type="number" min="30" max="3000" value="100">
+            </label>
+            <button id="go" class="btn" type="button">Analyze</button>
+          </div>
+        </div>
+        <p id="err" class="err" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div class="grid stats" id="stats"></div>
+
+      <div class="grid two">
+        <div class="card reveal"><h3>Composition</h3><div id="comp"></div></div>
+        <div class="card reveal"><h3>Quality notes</h3><ul id="issues" class="issues"></ul>
+          <p id="reco" class="reco"></p></div>
+      </div>
+
+      <div class="card reveal" id="orf-card" hidden>
+        <div class="row between wrap"><h3>Open reading frames</h3><span id="orf-count" class="muted"></span></div>
+        <div id="orf-map"></div>
+        <div id="orf-detail" class="orf-detail"></div>
+        <div class="table-wrap"><table id="orf-table"></table></div>
+      </div>
+
+      <div class="card reveal" id="blast-card">
+        <div class="row between wrap">
+          <div><h3>Database search</h3>
+            <p class="muted">Runs NCBI BLAST (blastn vs nt, blastp vs nr). Takes anywhere from 30 seconds to a few minutes.</p></div>
+          <button id="blast-btn" class="btn alt" type="button">Search NCBI BLAST</button>
+        </div>
+        <div id="blast-status" class="blast-status" hidden></div>
+        <div id="blast-out"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Built from <code>computational_biology_lessons.ipynb</code> · FastAPI + Biopython + Three.js</footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
